@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eSAJ – Consulta Processual</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --azul: #003476;
+    --azul-claro: #1a4fa0;
+    --azul-hover: #002255;
+    --cinza-papel: #F5F4EF;
+    --cinza-linha: #d0cfc8;
+    --carimbo: #C41E1E;
+    --dourado: #A07800;
+    --verde-ok: #1a7a3a;
+    --texto: #1a1a1a;
+    --texto-leve: #555;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #e8e8e8;
+    color: var(--texto);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER INSTITUCIONAL ── */
+  .header-tribunal {
+    background: var(--azul);
+    color: white;
+    padding: 0;
+  }
+
+  .header-top {
+    background: #001f4d;
+    padding: 6px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    color: #aac4ff;
+  }
+
+  .brasao {
+    width: 36px;
+    height: 36px;
+    background: var(--dourado);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .header-main {
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 3px solid var(--dourado);
+  }
+
+  .tribunal-nome h1 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .tribunal-nome p {
+    font-size: 11px;
+    color: #aac4ff;
+    margin-top: 2px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .header-nav {
+    background: var(--azul-claro);
+    padding: 0 24px;
+    display: flex;
+    gap: 0;
+  }
+
+  .nav-item {
+    padding: 10px 18px;
+    font-size: 12px;
+    color: #cce0ff;
+    cursor: pointer;
+    border-right: 1px solid rgba(255,255,255,0.1);
+    transition: background 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .nav-item:hover, .nav-item.active {
+    background: rgba(255,255,255,0.15);
+    color: white;
+  }
+
+  /* ── TELA DE CONSULTA ── */
+  #tela-consulta {
+    min-height: calc(100vh - 120px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
+
+  .consulta-card {
+    background: white;
+    border: 1px solid #ccc;
+    border-top: 4px solid var(--azul);
+    max-width: 540px;
+    width: 100%;
+    padding: 36px 40px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  }
+
+  .consulta-card h2 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 18px;
+    color: var(--azul);
+    margin-bottom: 6px;
+  }
+
+  .consulta-card p {
+    font-size: 12px;
+    color: var(--texto-leve);
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  .campo-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--texto-leve);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .campo-processo {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #bbb;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    color: var(--texto);
+    letter-spacing: 1px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 20px;
+  }
+
+  .campo-processo:focus { border-color: var(--azul); }
+
+  .btn-consultar {
+    width: 100%;
+    background: var(--azul);
+    color: white;
+    border: none;
+    padding: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-consultar:hover { background: var(--azul-hover); }
+
+  .alerta-sistema {
+    margin-top: 20px;
+    padding: 12px 14px;
+    background: #fff8e1;
+    border-left: 3px solid var(--dourado);
+    font-size: 11.5px;
+    color: #5a4400;
+    line-height: 1.5;
+  }
+
+  /* ── LOADING ── */
+  #tela-loading {
+    display: none;
+    min-height: calc(100vh - 120px);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+    padding: 40px;
+  }
+
+  .loading-box {
+    background: white;
+    border: 1px solid #ccc;
+    border-top: 4px solid var(--azul);
+    padding: 40px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+  }
+
+  .loading-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--texto-leve);
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #e0e0e0;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--azul);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .loading-status {
+    font-size: 12px;
+    color: var(--texto-leve);
+    font-style: italic;
+  }
+
+  /* ── PROCESSO ── */
+  #tela-processo {
+    display: none;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 24px 60px;
+    gap: 20px;
+  }
+
+  /* Breadcrumb */
+  .breadcrumb {
+    font-size: 11.5px;
+    color: var(--azul);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .breadcrumb span { color: var(--texto-leve); }
+
+  /* Capa */
+  .capa-processo {
+    background: white;
+    border: 1px solid #ccc;
+    border-top: 5px solid var(--azul);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    padding: 32px 36px;
+    position: relative;
+  }
+
+  .capa-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    gap: 20px;
+  }
+
+  .capa-tribunal {
+    font-family: 'Libre Baskerville', serif;
+  }
+
+  .capa-tribunal h2 {
+    font-size: 14px;
+    color: var(--azul);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+
+  .capa-tribunal p {
+    font-size: 12px;
+    color: var(--texto-leve);
+    margin-top: 2px;
+  }
+
+  .num-processo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: #f0f4ff;
+    border: 1px solid #c0d0f0;
+    padding: 8px 14px;
+    color: var(--azul);
+    white-space: nowrap;
+  }
+
+  .capa-titulo {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 20px;
+    color: var(--texto);
+    margin-bottom: 20px;
+    line-height: 1.4;
+    font-style: italic;
+  }
+
+  .capa-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid #ddd;
+  }
+
+  .capa-campo {
+    padding: 10px 16px;
+    border-bottom: 1px solid #eee;
+    border-right: 1px solid #eee;
+  }
+
+  .capa-campo:nth-child(even) { border-right: none; }
+
+  .campo-key {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--texto-leve);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 3px;
+  }
+
+  .campo-val {
+    font-size: 13px;
+    color: var(--texto);
+    font-family: 'Libre Baskerville', serif;
+  }
+
+  .badge-tramitando {
+    display: inline-block;
+    background: var(--verde-ok);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 2px;
+  }
+
+  .carimbo-digital {
+    position: absolute;
+    bottom: 28px;
+    right: 36px;
+    border: 2px solid var(--carimbo);
+    color: var(--carimbo);
+    padding: 6px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    transform: rotate(-8deg);
+    opacity: 0;
+    letter-spacing: 1px;
+    transition: opacity 0.4s;
+  }
+
+  .carimbo-digital.visivel { opacity: 0.7; }
+
+  /* Abas */
+  .abas {
+    display: flex;
+    background: white;
+    border: 1px solid #ccc;
+    border-bottom: none;
+    margin-top: 20px;
+  }
+
+  .aba {
+    padding: 12px 20px;
+    font-size: 12.5px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    border-right: 1px solid #eee;
+    color: var(--texto-leve);
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+
+  .aba:hover { background: #f5f7ff; color: var(--azul); }
+
+  .aba.ativa {
+    color: var(--azul);
+    border-bottom-color: var(--azul);
+    background: white;
+    font-weight: 600;
+  }
+
+  .aba-content {
+    display: none;
+    background: white;
+    border: 1px solid #ccc;
+    padding: 28px 32px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .aba-content.ativa { display: block; }
+
+  /* Movimentações */
+  .mov-item {
+    display: flex;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-radius: 4px;
+    padding: 14px 12px;
+    margin: 0 -12px;
+  }
+
+  .mov-item:hover { background: #f5f7ff; }
+
+  .mov-data {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--texto-leve);
+    white-space: nowrap;
+    padding-top: 2px;
+    min-width: 80px;
+  }
+
+  .mov-linha {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .mov-titulo {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--azul);
+  }
+
+  .mov-desc {
+    font-size: 12px;
+    color: var(--texto-leve);
+    line-height: 1.4;
+  }
+
+  .mov-icon {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--azul);
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  /* Modal de documento */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.aberto { display: flex; }
+
+  .documento-papel {
+    background: var(--cinza-papel);
+    max-width: 620px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 52px 56px;
+    position: relative;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    font-family: 'Libre Baskerville', serif;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(0,0,0,0.04) 28px);
+    animation: surgir 0.25s ease;
+  }
+
+  @keyframes surgir {
+    from { transform: scale(0.95) translateY(10px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .doc-timbrado {
+    text-align: center;
+    border-bottom: 2px solid var(--azul);
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+  }
+
+  .doc-timbrado h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--azul);
+    font-weight: 700;
+  }
+
+  .doc-timbrado p {
+    font-size: 10px;
+    color: var(--texto-leve);
+    margin-top: 3px;
+    letter-spacing: 0.5px;
+  }
+
+  .doc-corpo {
+    font-size: 13.5px;
+    line-height: 1.85;
+    color: #1a1a1a;
+    text-align: justify;
+  }
+
+  .doc-corpo strong {
+    color: var(--azul);
+    font-weight: 700;
+  }
+
+  .doc-foto {
+    width: 100%;
+    max-width: 400px;
+    display: block;
+    margin: 20px auto;
+    border: 3px solid white;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+    filter: sepia(0.1) contrast(1.05);
+  }
+
+  .doc-carimbo {
+    text-align: center;
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid #ccc;
+    font-size: 10px;
+    color: var(--texto-leve);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  .carimbo-vermelho {
+    display: inline-block;
+    border: 2px solid var(--carimbo);
+    color: var(--carimbo);
+    padding: 6px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    transform: rotate(-5deg);
+    margin: 12px auto;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+
+  .doc-fechar {
+    position: sticky;
+    bottom: -52px;
+    margin: -52px -56px -52px;
+    background: var(--azul);
+    color: white;
+    border: none;
+    padding: 14px;
+    width: calc(100% + 112px);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-transform: uppercase;
+    font-family: 'Inter', sans-serif;
+    margin-top: 28px;
+  }
+
+  .doc-fechar:hover { background: var(--azul-hover); }
+
+  /* Partes */
+  .parte-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #e5e5e5;
+    margin-bottom: 10px;
+  }
+
+  .parte-tipo {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: white;
+    background: var(--azul);
+    padding: 3px 10px;
+    min-width: 80px;
+    text-align: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .parte-tipo.reu { background: var(--carimbo); }
+  .parte-tipo.adv { background: var(--verde-ok); }
+
+  .parte-nome { font-size: 14px; font-weight: 600; color: var(--texto); }
+  .parte-sub { font-size: 12px; color: var(--texto-leve); margin-top: 2px; }
+
+  /* Sentença */
+  .sentenca-box {
+    background: #fffaf0;
+    border: 2px solid var(--dourado);
+    padding: 32px 36px;
+    text-align: center;
+  }
+
+  .sentenca-box h3 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--azul);
+    margin-bottom: 20px;
+  }
+
+  .sentenca-texto {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 14px;
+    line-height: 2;
+    color: var(--texto);
+    text-align: justify;
+    margin-bottom: 28px;
+  }
+
+  .sentenca-texto em {
+    font-weight: 700;
+    font-style: normal;
+    color: var(--azul);
+  }
+
+  .btn-aceitar {
+    background: var(--azul);
+    color: white;
+    border: none;
+    padding: 16px 36px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 8px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .btn-aceitar:hover { background: var(--azul-hover); transform: translateY(-1px); }
+
+  .btn-recurso {
+    background: transparent;
+    color: var(--carimbo);
+    border: 1.5px solid var(--carimbo);
+    padding: 16px 28px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 8px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .btn-recurso:hover { background: #fff0f0; }
+
+  /* Final */
+  #tela-final {
+    display: none;
+    min-height: calc(100vh - 120px);
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    flex-direction: column;
+    gap: 24px;
+    background: #001f4d;
+  }
+
+  .mandado {
+    background: var(--cinza-papel);
+    max-width: 580px;
+    width: 100%;
+    padding: 52px 56px;
+    font-family: 'Libre Baskerville', serif;
+    position: relative;
+    box-shadow: 0 8px 60px rgba(0,0,0,0.5);
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(0,0,0,0.03) 28px);
+    animation: surgir 0.5s ease;
+  }
+
+  .mandado-timbrado {
+    text-align: center;
+    border-bottom: 3px double var(--azul);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+  }
+
+  .mandado-timbrado h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    color: var(--azul);
+    font-weight: 700;
+  }
+
+  .mandado-timbrado p {
+    font-size: 11px;
+    color: var(--texto-leve);
+    margin-top: 4px;
+  }
+
+  .mandado-corpo {
+    font-size: 13.5px;
+    line-height: 2;
+    text-align: justify;
+    color: var(--texto);
+  }
+
+  .mandado-corpo strong {
+    font-weight: 700;
+    color: var(--azul);
+  }
+
+  .mandado-destaque {
+    background: #e8f0ff;
+    border-left: 4px solid var(--azul);
+    padding: 16px 20px;
+    margin: 24px 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--azul);
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  .mandado-rodape {
+    margin-top: 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-top: 20px;
+    border-top: 1px solid #ccc;
+    font-size: 11px;
+    color: var(--texto-leve);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .assinatura-digital {
+    text-align: center;
+  }
+
+  .assinatura-linha {
+    width: 160px;
+    border-top: 1.5px solid var(--texto);
+    margin: 0 auto 6px;
+  }
+
+  .carimbo-final {
+    border: 2px solid var(--carimbo);
+    color: var(--carimbo);
+    padding: 8px 14px;
+    font-size: 10px;
+    transform: rotate(-6deg);
+    letter-spacing: 2px;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  /* Modal recurso negado */
+  .modal-recurso {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-recurso.aberto { display: flex; }
+
+  .recurso-box {
+    background: white;
+    border-top: 5px solid var(--carimbo);
+    max-width: 440px;
+    width: 100%;
+    padding: 40px 36px;
+    text-align: center;
+    animation: surgir 0.2s ease;
+  }
+
+  .recurso-box h3 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 18px;
+    color: var(--carimbo);
+    margin-bottom: 12px;
+  }
+
+  .recurso-box p {
+    font-size: 13px;
+    color: var(--texto-leve);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .recurso-carimbo {
+    display: inline-block;
+    border: 2px solid var(--carimbo);
+    color: var(--carimbo);
+    padding: 8px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    transform: rotate(-3deg);
+    margin-bottom: 20px;
+  }
+
+  .btn-ok {
+    background: var(--azul);
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* Depoimentos */
+  .testemunha-card {
+    padding: 18px 20px;
+    border: 1px solid #e0e0e0;
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .testemunha-nome {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--azul);
+    margin-bottom: 4px;
+  }
+
+  .testemunha-cargo {
+    font-size: 10.5px;
+    color: var(--texto-leve);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 10px;
+  }
+
+  .testemunha-depoimento {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 13px;
+    color: var(--texto);
+    line-height: 1.7;
+    font-style: italic;
+  }
+
+  .estrelas { color: var(--dourado); font-size: 14px; margin-bottom: 6px; }
+
+  /* Animações */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in { animation: fadeIn 0.4s ease forwards; }
+
+  /* Responsivo */
+  @media (max-width: 600px) {
+    .capa-grid { grid-template-columns: 1fr; }
+    .capa-campo:nth-child(even) { border-right: 1px solid #eee; }
+    .capa-cabecalho { flex-direction: column; }
+    .documento-papel, .mandado { padding: 36px 28px; }
+    .header-nav { overflow-x: auto; }
+    #tela-processo { padding: 16px 12px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header-tribunal">
+  <div class="header-top">
+    <span>⚖</span>
+    <span>PORTAL DE SERVIÇOS ELETRÔNICOS DO PODER JUDICIÁRIO DO AMOR</span>
+    <span style="margin-left:auto">eSAJ-PJe v3.14.1</span>
+  </div>
+  <div class="header-main">
+    <div class="brasao">⚖</div>
+    <div class="tribunal-nome">
+      <h1>Tribunal de Justiça dos Sentimentos</h1>
+      <p>1ª Vara da Família e dos Afetos — Consultório de Amor</p>
+    </div>
+  </div>
+  <div class="header-nav">
+    <div class="nav-item active">Consulta Processual</div>
+    <div class="nav-item">Peticionamento</div>
+    <div class="nav-item">Audiências</div>
+    <div class="nav-item">Jurisprudência</div>
+    <div class="nav-item">Diário Oficial do Coração</div>
+  </div>
+</div>
+
+<!-- TELA 1: CONSULTA -->
+<div id="tela-consulta">
+  <div class="consulta-card fade-in">
+    <h2>Consulta de Processo</h2>
+    <p>Para consultar um processo, informe o número completo conforme consta na intimação recebida. O acesso é restrito às partes e seus representantes legais.</p>
+
+    <label class="campo-label">Número do Processo</label>
+    <input class="campo-processo" id="input-processo" type="text" value="0001437-12.2025.8.13.0001" readonly>
+
+    <button class="btn-consultar" onclick="iniciarConsulta()">🔍 Consultar Processo</button>
+
+    <div class="alerta-sistema">
+      ⚠️ <strong>Atenção:</strong> Esta consulta é destinada exclusivamente à parte intimada. Identificamos acesso de <strong>Ellen Galdino</strong> — por favor, confirme sua identidade ao prosseguir.
+    </div>
+  </div>
+</div>
+
+<!-- TELA 2: LOADING -->
+<div id="tela-loading" style="display:none; flex-direction:column; align-items:center; justify-content:center; min-height:calc(100vh - 120px); padding:40px;">
+  <div class="loading-box">
+    <div class="loading-num">Processo nº 0001437-12.2025.8.13.0001</div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+    <div class="loading-status" id="loading-status">Autenticando credenciais...</div>
+  </div>
+</div>
+
+<!-- TELA 3: PROCESSO -->
+<div id="tela-processo" style="display:none; max-width:1100px; margin:0 auto; padding:28px 24px 60px;">
+
+  <div class="breadcrumb">
+    <span>Início</span> › <span>Consulta Processual</span> › <span style="color:var(--azul); font-weight:600">0001437-12.2025.8.13.0001</span>
+  </div>
+
+  <!-- CAPA -->
+  <div class="capa-processo fade-in">
+    <div class="capa-cabecalho">
+      <div class="capa-tribunal">
+        <h2>Tribunal de Justiça dos Sentimentos</h2>
+        <p>1ª Vara da Família e dos Afetos — Seção de Amor Incondicional</p>
+      </div>
+      <div class="num-processo">Nº 0001437-12.2025.8.13.0001</div>
+    </div>
+
+    <div class="capa-titulo">
+      "Eric Gonçalves de Souza <em>vs.</em> A Distância, O Tempo e Quaisquer Outras Adversidades<br>
+      — <em>O Caso do Coração Roubado com Premeditação</em>"
+    </div>
+
+    <div class="capa-grid">
+      <div class="capa-campo">
+        <div class="campo-key">Classe</div>
+        <div class="campo-val">Ação Declaratória de Amor Eterno</div>
+      </div>
+      <div class="capa-campo">
+        <div class="campo-key">Assunto</div>
+        <div class="campo-val">Furto Qualificado de Coração (Art. 157-A, § Único, CP do Amor)</div>
+      </div>
+      <div class="capa-campo">
+        <div class="campo-key">Distribuição</div>
+        <div class="campo-val">01 de janeiro de 2025</div>
+      </div>
+      <div class="capa-campo">
+        <div class="campo-key">Situação</div>
+        <div class="campo-val"><span class="badge-tramitando">Em tramitação ❤️</span></div>
+      </div>
+      <div class="capa-campo">
+        <div class="campo-key">Juízo</div>
+        <div class="campo-val">1ª Vara do Amor — Foro Central de São Paulo</div>
+      </div>
+      <div class="capa-campo">
+        <div class="campo-key">Valor da Causa</div>
+        <div class="campo-val">Inestimável — não conversível em pecúnia</div>
+      </div>
+    </div>
+
+    <div class="carimbo-digital visivel" style="opacity:0.6">✓ AUTENTICADO DIGITALMENTE</div>
+  </div>
+
+  <!-- ABAS -->
+  <div class="abas" style="margin-top:20px">
+    <div class="aba ativa" onclick="mudarAba('movimentacoes', this)">📋 Movimentações</div>
+    <div class="aba" onclick="mudarAba('partes', this)">👥 Partes</div>
+    <div class="aba" onclick="mudarAba('documentos', this)">📎 Documentos</div>
+    <div class="aba" onclick="mudarAba('testemunhas', this)">🗣 Testemunhas</div>
+    <div class="aba" onclick="mudarAba('sentenca', this)">⚖️ Sentença</div>
+  </div>
+
+  <!-- ABA: MOVIMENTAÇÕES -->
+  <div class="aba-content ativa" id="aba-movimentacoes">
+    <p style="font-size:12px; color:var(--texto-leve); margin-bottom:20px;">Clique em cada movimentação para visualizar o documento completo nos autos.</p>
+
+    <div class="mov-item" onclick="abrirDoc('doc1')">
+      <div class="mov-data">01/01/2025</div>
+      <div class="mov-icon"></div>
+      <div class="mov-linha">
+        <div class="mov-titulo">PETIÇÃO INICIAL — Protocolo do Processo</div>
+        <div class="mov-desc">Distribuição automática. Autor deu entrada com pedido de amor definitivo. Réu ainda não sabia do que estava prestes a ser acusado.</div>
+      </div>
+    </div>
+
+    <div class="mov-item" onclick="abrirDoc('doc2')">
+      <div class="mov-data">Jan/2025</div>
+      <div class="mov-icon"></div>
+      <div class="mov-linha">
+        <div class="mov-titulo">CITAÇÃO — Primeiro Contato Formal</div>
+        <div class="mov-desc">Réu (Ellen Galdino) foi devidamente citada. Primeiras conversas. Constatou-se chemistry imediato — registrado como "indício de culpabilidade afetiva".</div>
+      </div>
+    </div>
+
+    <div class="mov-item" onclick="abrirDoc('doc3')">
+      <div class="mov-data">Fev/2025</div>
+      <div class="mov-icon"></div>
+      <div class="mov-linha">
+        <div class="mov-titulo">AUDIÊNCIA DE CONCILIAÇÃO — Primeiro Encontro</div>
+        <div class="mov-desc">Partes se encontraram pessoalmente pela primeira vez. Constatado sorriso simultâneo de ambos os lados — documentado como "confissão tácita de interesse mútuo".</div>
+      </div>
+    </div>
+
+    <div class="mov-item" onclick="abrirDoc('doc4')">
+      <div class="mov-data">Mar/2025</div>
+      <div class="mov-icon"></div>
+      <div class="mov-linha">
+        <div class="mov-titulo">INSTRUÇÃO PROBATÓRIA — Fase de Conversas Diárias</div>
+        <div class="mov-desc">Período intenso de coleta de provas. Centenas de mensagens trocadas. O autor confessa: "eu ficava esperando a notificação dela chegar".</div>
+      </div>
+    </div>
+
+    <div class="mov-item" onclick="abrirDoc('doc5')">
+      <div class="mov-data">2025</div>
+      <div class="mov-icon"></div>
+      <div class="mov-linha">
+        <div class="mov-titulo">DECISÃO INTERLOCUTÓRIA — Confirmação do Namoro</div>
+        <div class="mov-desc">Partes oficializaram o vínculo afetivo. Juízo reconheceu "namoro consolidado". Alegrias: confirmadas. Brigas: nenhuma que valha mencionar nos autos.</div>
+      </div>
+    </div>
+
+    <div class="mov-item" onclick="abrirDoc('doc6')">
+      <div class="mov-data">Hoje</div>
+      <div class="mov-icon" style="background:var(--carimbo)"></div>
+      <div class="mov-linha">
+        <div class="mov-titulo">⭐ JULGAMENTO FINAL — Dia dos Namorados 2025</div>
+        <div class="mov-desc">O presente processo encontra-se em fase de sentença. A decisão é imediata. Acesse a aba "Sentença" para o dispositivo final.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA: PARTES -->
+  <div class="aba-content" id="aba-partes">
+    <div class="parte-card">
+      <div class="parte-tipo">Autor</div>
+      <div>
+        <div class="parte-nome">Eric Gonçalves de Souza</div>
+        <div class="parte-sub">CPF: ***.456.789-** — Qualificação: Apaixonado confesso. Reincidente.</div>
+        <div class="parte-sub" style="margin-top:4px; color:var(--azul)">Advogado de si próprio — OAB/SP nº 13.01.2025 — "Dr. Coração nas Mãos"</div>
+      </div>
+    </div>
+
+    <div class="parte-card">
+      <div class="parte-tipo reu">Ré</div>
+      <div>
+        <div class="parte-nome">Ellen Galdino</div>
+        <div class="parte-sub">CPF: ***.***.**-** — Qualificação: Acadêmica de Direito. Culpada de roubar corações sem premeditação aparente.</div>
+        <div class="parte-sub" style="margin-top:4px; color:var(--carimbo)">Crime imputado: Art. 157-A — "Subtração de coração alheio mediante sorriso qualificado"</div>
+      </div>
+    </div>
+
+    <div class="parte-card">
+      <div class="parte-tipo adv">MP</div>
+      <div>
+        <div class="parte-nome">Ministério Público do Amor — Dr. Cupido Ferreira Seta</div>
+        <div class="parte-sub">Parecer: <em>"O crime foi cometido. A acusada é culpada. Todavia, este Parquet não requer condenação — requer continuidade. Que o amor prossiga."</em></div>
+        <div class="parte-sub" style="margin-top:4px; color:var(--verde-ok)">Promoção de Arquivamento: NEGADA. O amor segue tramitando.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA: DOCUMENTOS -->
+  <div class="aba-content" id="aba-documentos">
+    <p style="font-size:12px; color:var(--texto-leve); margin-bottom:24px;">Documentos juntados aos autos como material probatório. Todos autenticados digitalmente pelo Cartório do Coração.</p>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:16px;">
+
+      <div style="border:1px solid #ddd; padding:16px; cursor:pointer; transition:box-shadow 0.2s;" onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'" onmouseout="this.style.boxShadow='none'" onclick="abrirDocAnexo('certidao1')">
+        <div style="font-size:28px; margin-bottom:8px;">📜</div>
+        <div style="font-size:12px; font-weight:700; color:var(--azul); margin-bottom:4px;">Certidão de Primeiro Encontro</div>
+        <div style="font-size:11px; color:var(--texto-leve);">Lavrada em cartório. Reconhecida firma bilateral.</div>
+        <div style="font-size:10px; color:var(--verde-ok); margin-top:8px; font-family:'JetBrains Mono',monospace;">✓ Autenticado</div>
+      </div>
+
+      <div style="border:1px solid #ddd; padding:16px; cursor:pointer; transition:box-shadow 0.2s;" onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'" onmouseout="this.style.boxShadow='none'" onclick="abrirDocAnexo('laudo')">
+        <div style="font-size:28px; margin-bottom:8px;">💓</div>
+        <div style="font-size:12px; font-weight:700; color:var(--azul); margin-bottom:4px;">Laudo Pericial do Coração</div>
+        <div style="font-size:11px; color:var(--texto-leve);">Avaliação técnica dos sentimentos envolvidos. Resultado: REAL.</div>
+        <div style="font-size:10px; color:var(--verde-ok); margin-top:8px; font-family:'JetBrains Mono',monospace;">✓ Autenticado</div>
+      </div>
+
+      <div style="border:1px solid #ddd; padding:16px; cursor:pointer; transition:box-shadow 0.2s;" onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'" onmouseout="this.style.boxShadow='none'" onclick="abrirDocAnexo('contrato')">
+        <div style="font-size:28px; margin-bottom:8px;">📋</div>
+        <div style="font-size:12px; font-weight:700; color:var(--azul); margin-bottom:4px;">Contrato de Namoro</div>
+        <div style="font-size:11px; color:var(--texto-leve);">Cláusulas, obrigações e benefícios mútuos. Vigência: indeterminada.</div>
+        <div style="font-size:10px; color:var(--verde-ok); margin-top:8px; font-family:'JetBrains Mono',monospace;">✓ Assinado pelas partes</div>
+      </div>
+
+      <div style="border:1px solid #ddd; padding:16px; cursor:pointer; transition:box-shadow 0.2s;" onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'" onmouseout="this.style.boxShadow='none'" onclick="abrirDocAnexo('custas')">
+        <div style="font-size:28px; margin-bottom:8px;">💰</div>
+        <div style="font-size:12px; font-weight:700; color:var(--azul); margin-bottom:4px;">Guia de Custas Processuais</div>
+        <div style="font-size:11px; color:var(--texto-leve);">Comprovante de pagamento das custas deste processo.</div>
+        <div style="font-size:10px; color:var(--verde-ok); margin-top:8px; font-family:'JetBrains Mono',monospace;">✓ Quitado</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ABA: TESTEMUNHAS -->
+  <div class="aba-content" id="aba-testemunhas">
+    <p style="font-size:12px; color:var(--texto-leve); margin-bottom:24px;">Depoimentos colhidos na fase de instrução. Todos os depoentes foram devidamente compromissados a dizer a verdade.</p>
+
+    <div class="testemunha-card">
+      <div class="estrelas">★★★★★</div>
+      <div class="testemunha-nome">O Tempo</div>
+      <div class="testemunha-cargo">Testemunha Neutra — Existe desde sempre</div>
+      <div class="testemunha-depoimento">"Vi muitos casais passarem. Alguns duram um verão, outros uma vida. Esses dois... eles escolhem um ao outro mesmo nos dias difíceis. Isso é raro. Não tenho mais nada a declarar — os fatos falam por si."</div>
+    </div>
+
+    <div class="testemunha-card">
+      <div class="estrelas">★★★★★</div>
+      <div class="testemunha-nome">O Celular do Eric</div>
+      <div class="testemunha-cargo">Testemunha Ocular — Presente em 100% dos fatos</div>
+      <div class="testemunha-depoimento">"Juro por todos os meus bytes que nunca vi ele sorrir tanto quanto quando a notificação dela aparece. E olha que tenho acesso a TODOS os aplicativos dele. É ela. Sempre foi ela."</div>
+    </div>
+
+    <div class="testemunha-card">
+      <div class="estrelas">★★★★★</div>
+      <div class="testemunha-nome">A Ansiedade do Eric</div>
+      <div class="testemunha-cargo">Testemunha Hostil — Chamada a depor contra sua vontade</div>
+      <div class="testemunha-depoimento">"Odeio admitir isso, mas... ela me acalma. Quando ele está com ela, eu fico sem ter o que fazer. Fico desempregada. Preferia não existir quando Ellen está por perto. Atesto que ela é boa para ele. Isso dói, mas é verdade."</div>
+    </div>
+
+    <div class="testemunha-card">
+      <div class="estrelas">★★★★★</div>
+      <div class="testemunha-nome">O Sorriso Involuntário</div>
+      <div class="testemunha-cargo">Perito — Especialista em reações não controladas</div>
+      <div class="testemunha-depoimento">"Fui convocado mais de 347 vezes só neste ano para aparecer no rosto do autor ao ler mensagens da ré. Minha conclusão técnica: não se trata de acidente. Há causação. A Sra. Ellen Galdino é a causa determinante do meu aparecimento. Assino abaixo."</div>
+    </div>
+  </div>
+
+  <!-- ABA: SENTENÇA -->
+  <div class="aba-content" id="aba-sentenca">
+    <div class="sentenca-box">
+      <h3>⚖️ Dispositivo da Sentença</h3>
+      <p style="font-size:11px; color:var(--texto-leve); font-family:'JetBrains Mono',monospace; margin-bottom:24px; letter-spacing:0.5px;">PROC. Nº 0001437-12.2025.8.13.0001 — SENTENÇA DE MÉRITO — 12/06/2025</p>
+
+      <div class="sentenca-texto">
+        Vistos, relatados e discutidos estes autos.<br><br>
+
+        O <em>Autor</em>, devidamente representado por si próprio e pelo seu coração, ajuizou a presente Ação Declaratória de Amor Eterno em face de <em>Ellen Galdino</em>, alegando, em síntese, que a Ré lhe roubou o coração com malícia, mas sem culpa — e que não quer ele de volta.<br><br>
+
+        Analisadas as provas colhidas — fotografias, mensagens de texto, sorrisos involuntários, ansiedades abandonadas — e ouvidas as testemunhas, este Juízo decide:<br><br>
+
+        <em>JULGO PROCEDENTE O PEDIDO</em> para declarar, com base nos fatos incontroversos dos autos, que <strong>Ellen Galdino roubou o coração do Autor com premeditação afetiva</strong>, sendo a pena imposta não uma punição, mas uma <em>condenação a se amar mutuamente</em>, em caráter perpétuo, sem possibilidade de suspensão condicional.<br><br>
+
+        <em>Custas: R$ 0,00 — pagas com carinho.<br>
+        Honorários: dispensados — o amor é gratuito.</em>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:12px;">
+        <button class="btn-aceitar" onclick="cumprir()">✅ Cumprir Sentença</button>
+        <button class="btn-recurso" onclick="tentarRecurso()">❌ Interpor Recurso</button>
+      </div>
+
+      <div style="margin-top:20px; font-size:11px; color:var(--texto-leve); font-style:italic;">
+        * O botão "Interpor Recurso" está disponível por mera formalidade processual. Sua eficácia é juridicamente nula.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TELA FINAL: MANDADO -->
+<div id="tela-final" style="display:none; flex-direction:column; align-items:center; justify-content:center; min-height:calc(100vh - 120px); padding:40px 24px; background:#001f4d;">
+
+  <div style="color:#aac4ff; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:1px; margin-bottom:20px; opacity:0.7;">
+    PROCESSO ENCERRADO — FASE DE EXECUÇÃO INICIADA
+  </div>
+
+  <div class="mandado fade-in">
+    <div class="mandado-timbrado">
+      <div style="font-size:28px; margin-bottom:10px;">⚖️</div>
+      <h2>Tribunal de Justiça dos Sentimentos</h2>
+      <p>Mandado de Cumprimento Imediato — Urgente</p>
+      <p style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#888; margin-top:4px;">DOC. Nº 0001437-12.2025.8.13.0001/EX</p>
+    </div>
+
+    <div class="mandado-corpo">
+      <p>Pelo presente <strong>Mandado de Cumprimento</strong>, fica a parte denominada <strong>Ellen Galdino</strong>, qualificada nos autos, devidamente <strong>INTIMADA</strong> a cumprir a sentença transitada em julgado, nos seguintes termos:</p>
+    </div>
+
+    <div class="mandado-destaque">
+      🥪 AUDIÊNCIA PRESENCIAL OBRIGATÓRIA<br>
+    Assistir ao jogo da copa com o Autor<br>
+      e dar muitas boas risadas — <em>HOJE</em>
+    </div>
+
+    <div class="mandado-corpo">
+      <p>O cumprimento da sentença é <strong>imediato e obrigatório</strong>. Não há prazo recursal. Não há suspensão possível. O descumprimento implicará em:</p>
+      <p style="margin-top:12px; padding-left:16px; border-left:3px solid var(--carimbo); color:var(--texto-leve); font-size:13px;">
+        <em>I — Privação da Pizza;<br>
+        II — Privação das boas risadas;<br>
+        III — Perda de uma noite incrível.</em>
+      </p>
+      <p style="margin-top:16px;">Ressalta-se que o Autor se declara, para todos os fins e efeitos de direito, <strong>completamente apaixonado</strong> e grato por cada segundo que a Ré existe na sua vida. A sentença foi construída ao longo de mais de um ano de provas irrefutáveis. Não cabe recurso. Cabe apenas amor.</p>
+    </div>
+
+    <div class="mandado-rodape">
+      <div>
+        <div style="margin-bottom:4px">São Paulo, 12 de junho de 2025</div>
+        <div style="font-size:10px; color:#aaa">Às vésperas de uma noite boa</div>
+      </div>
+
+      <div class="assinatura-digital">
+        <div class="assinatura-linha"></div>
+        <div style="font-size:11px; color:var(--texto-leve);">Dr. Eric</div>
+        <div style="font-size:10px; color:#aaa">Advogado do Amor — OAB/SP nº ❤️</div>
+      </div>
+
+      <div class="carimbo-vermelho">
+        TRANSITADO<br>EM JULGADO<br>❤️
+      </div>
+    </div>
+  </div>
+
+  <div style="color:#aac4ff; font-size:13px; font-family:'Libre Baskerville',serif; font-style:italic; margin-top:24px; text-align:center; max-width:460px; line-height:1.7; opacity:0.8;">
+    "Após análise de todos os autos e provas, este Tribunal declara:<br>
+    vocês foram feitos um para o outro. Isso não cabe recurso."
+  </div>
+</div>
+
+<!-- MODAL: DOCUMENTOS MOVIMENTAÇÕES -->
+<div class="modal-overlay" id="modal-doc">
+  <div class="documento-papel" id="doc-conteudo">
+    <!-- conteúdo injetado via JS -->
+    <button class="doc-fechar" onclick="fecharModal()">✕ Fechar Documento</button>
+  </div>
+</div>
+
+<!-- MODAL: RECURSO NEGADO -->
+<div class="modal-recurso" id="modal-recurso">
+  <div class="recurso-box">
+    <h3>Recurso Indeferido</h3>
+    <div class="recurso-carimbo">IMPROVIDO</div>
+    <p>O recurso interposto não preenche os requisitos de admissibilidade, pois o amor em tela é <strong>irrecorrível por natureza</strong>.</p>
+    <p style="margin-top:8px; font-size:12px; color:#888; font-family:'JetBrains Mono',monospace;">Custas do recurso: R$ 0,00<br>Motivo do indeferimento: "Ele te ama demais."</p>
+    <button class="btn-ok" onclick="fecharRecurso()">Entendido — Aceitar Sentença</button>
+  </div>
+</div>
+
+<script>
+  // Documentos das movimentações
+  const docs = {
+    doc1: {
+      titulo: "Petição Inicial",
+      subtitulo: "Protocolo nº 0001437-12.2025.8.13.0001 — 1ª Vara da Família e dos Afetos",
+      corpo: `
+        <p>Excelentíssimo Senhor Juiz da <strong>1ª Vara da Família e dos Afetos</strong>,</p>
+        <br>
+        <p><strong>ERIC GONÇALVES DE SOUZA</strong>, por si mesmo, vem respeitosamente à presença de Vossa Excelência propor a presente <strong>AÇÃO DECLARATÓRIA DE AMOR ETERNO</strong>, com pedido de tutela de urgência antecipada, em face de <strong>ELLEN GALDINO</strong>, pelos fatos e fundamentos a seguir expostos.</p>
+        <br>
+        <p><strong>I. DOS FATOS</strong></p>
+        <br>
+        <p>Em 01 de janeiro de 2025, o Autor conheceu a Ré. Não foi planejado. Não havia advogado. Não havia contrato. O coração simplesmente foi — e nunca voltou.</p>
+        <br>
+        <p><strong>II. DO DIREITO</strong></p>
+        <br>
+        <p>Com fulcro no Art. 1.566 do Código Civil do Amor, que preceitua a obrigatoriedade de respeito, carinho e cumplicidade mútuos, requer o Autor que seja declarada, para todos os fins, a existência de sentimento genuíno, incondicional e irrevogável.</p>
+        <br>
+        <p><strong>III. DO PEDIDO</strong></p>
+        <br>
+        <p>Pede deferimento.</p>
+        <br>
+        <p>São Paulo, 01 de janeiro de 2025.</p>
+        <div class="carimbo-vermelho">PROTOCOLADO ✓</div>
+      `
+    },
+    doc2: {
+      titulo: "Certidão de Citação",
+      subtitulo: "Diligência de Citação — 1ª Tentativa — Bem-sucedida",
+      corpo: `
+        <p>Certifico e dou fé que, nos termos do mandado que me foi conferido, procedi à citação de <strong>ELLEN GALDINO</strong>, que compareceu aos autos com seu sorriso característico e, sem perceber, <strong>já havia roubado o coração do Autor</strong> antes mesmo de ser formalmente notificada.</p>
+        <br>
+        <p>A Ré demonstrou, durante os primeiros contatos:</p>
+        <br>
+        <p>— Inteligência acima da média (suspeita-se que curse Direito);<br>
+        — Capacidade singular de tornar uma conversa ordinária em algo especial;<br>
+        — Sorriso com potencial de causar danos irreversíveis ao sistema cardiovascular alheio.</p>
+        <br>
+        <p>A citada não opôs resistência. Confraternizou. Isso foi interpretado como <em>confissão tácita</em>.</p>
+        <br>
+        <p>Nada mais a declarar.</p>
+        <div class="carimbo-vermelho">CITADA ✓</div>
+      `
+    },
+    doc3: {
+      titulo: "Ata de Audiência de Conciliação",
+      subtitulo: "Primeiro Encontro Presencial — Vara da Família e dos Afetos",
+      corpo: `
+        <p>Às [data do primeiro encontro], na sede do Juízo, reuniram-se as partes para audiência de conciliação.</p>
+        <br>
+        <p>O <strong>Autor</strong> compareceu ao local com 15 minutos de antecedência — o que este Juízo registra como "<em>ansiedade juridicamente relevante</em>".</p>
+        <br>
+        <p>A <strong>Ré</strong> chegou. O Autor sorriu. A Ré sorriu. O Official de Justiça presente registrou: <em>"nunca vi tanto calor em uma sala de audiências."</em></p>
+        <br>
+        <p>Após horas de conversa — que oficialmente foram denominadas de "fase de instrução oral" — as partes verificaram que:</p>
+        <br>
+        <p>a) Tinham muito em comum;<br>
+        b) O tempo passou rápido demais;<br>
+        c) Nenhum dos dois queria que aquilo terminasse.</p>
+        <br>
+        <p>Conciliação realizada com êxito superior ao esperado.</p>
+        <div class="carimbo-vermelho">CONCILIADO ✓</div>
+      `
+    },
+    doc4: {
+      titulo: "Auto de Instrução Probatória",
+      subtitulo: "Fase de Conversas Diárias — Produção de Provas",
+      corpo: `
+        <p>No período compreendido entre o primeiro contato e a presente data, foram colhidas as seguintes provas nos autos:</p>
+        <br>
+        <p><strong>Provas Documentais:</strong><br>
+        — Incontáveis mensagens de texto;<br>
+        — Áudios com risadas;<br>
+        — Memes enviados às 2h da manhã;<br>
+        — Um número não contabilizado de "boa noite" e "bom dia".</p>
+        <br>
+        <p><strong>Provas Testemunhais:</strong><br>
+        — O celular do Autor atesta que a conversa com a Ré é sempre a primeira que ele abre;<br>
+        — Amigos confirmam que ele fica com "cara de bobo" ao receber mensagem dela.</p>
+        <br>
+        <p><strong>Prova Pericial:</strong><br>
+        O Perito do Coração constatou, mediante análise dos batimentos cardíacos do Autor nos momentos de contato com a Ré, um <em>aumento médio de 34% acima do padrão basal</em>. Conclusão técnica: "<em>amor de verdade</em>".</p>
+        <div class="carimbo-vermelho">JUNTADO ✓</div>
+      `
+    },
+    doc5: {
+      titulo: "Decisão Interlocutória",
+      subtitulo: "Reconhecimento do Namoro — Decisão com Efeito Imediato",
+      corpo: `
+        <p>Vistos.</p>
+        <br>
+        <p>Considerando os fatos narrados nos autos e a inequívoca demonstração de sentimentos mútuos, <strong>DECIDO</strong>:</p>
+        <br>
+        <p>Reconheço, para todos os fins jurídicos e afetivos, o <strong>namoro consolidado entre as partes</strong>, a partir de 01/01/2025.</p>
+        <br>
+        <p>Determino que:</p>
+        <br>
+        <p>I — O Autor se compromete a fazer a Ré sorrir todos os dias, mesmo quando ela estiver estudando para prova;<br>
+        II — A Ré fica autorizada a continuar roubando corações — desde que seja apenas o coração do Autor;<br>
+        III — Eventuais desentendimentos serão resolvidos com conversa honesta, abraço e, se necessário, Pizza.</p>
+        <br>
+        <p>Publique-se. Intime-se. Cumpra-se.</p>
+        <div class="carimbo-vermelho">DECIDIDO ✓</div>
+      `
+    },
+    doc6: {
+      titulo: "Despacho Final — Dia dos Namorados",
+      subtitulo: "12 de junho de 2025 — Concluso para Sentença",
+      corpo: `
+        <p>Chegamos ao momento mais importante do processo.</p>
+        <br>
+        <p>Após mais de <strong>um ano de instrução</strong>, de provas colhidas dia a dia, de depoimentos do Tempo e da Ansiedade — esta 1ª Vara da Família e dos Afetos está pronta para proferir sua Sentença.</p>
+        <br>
+        <p>O Autor declara, para o registro final dos autos:</p>
+        <br>
+        <p><em>"Você é a melhor coisa que aconteceu para mim. Obrigado por ser exatamente quem você é. Não tem lugar no mundo que eu prefira estar do que do seu lado — mesmo que seja na fila de um beirutão."</em></p>
+        <br>
+        <p>Acesse a aba <strong>Sentença</strong> para o dispositivo final.</p>
+        <div class="carimbo-vermelho">PRONTO ❤️</div>
+      `
+    }
+  };
+
+  // Documentos dos Anexos
+  const docsAnexo = {
+    certidao1: {
+      titulo: "Certidão de Primeiro Encontro",
+      subtitulo: "Cartório do 1º Ofício dos Afetos — Lavrada em caráter perpétuo",
+      corpo: `
+        <p>CERTIFICO que, na data do primeiro encontro entre <strong>Eric Gonçalves de Souza</strong> e <strong>Ellen Galdino</strong>, ocorreu um evento de relevância jurídica e afetiva singular:</p>
+        <br>
+        <p>Duas pessoas, sem saber o que estava por vir, sentaram-se à mesma mesa e conversaram como se já se conhecessem há anos.</p>
+        <br>
+        <p>Este Cartório atesta que o referido encontro:</p>
+        <br>
+        <p>✓ Ocorreu de fato;<br>
+        ✓ Foi agradável para ambas as partes;<br>
+        ✓ Mudou a vida do Autor para sempre;<br>
+        ✓ Está registrado com fé pública.</p>
+        <br>
+        <p>Nada mais consta. Dou fé.</p>
+        <div class="carimbo-vermelho">FÉ PÚBLICA ✓</div>
+      `
+    },
+    laudo: {
+      titulo: "Laudo Pericial do Coração",
+      subtitulo: "Elaborado pelo Instituto de Medicina Afetiva — Perito Oficial nº 0001",
+      corpo: `
+        <p><strong>OBJETO DO LAUDO:</strong> Avaliação do estado afetivo do Autor em relação à Ré.</p>
+        <br>
+        <p><strong>METODOLOGIA:</strong> Observação longitudinal, análise de batimentos cardíacos, rastreamento de sorriso involuntário, monitoramento de frequência de pensamentos (alto).</p>
+        <br>
+        <p><strong>RESULTADOS:</strong></p>
+        <br>
+        <p>— Batimentos cardíacos ao receber mensagem da Ré: <em>+34% acima do basal</em><br>
+        — Humor após ligar para a Ré: <em>melhora de 100% documentada</em><br>
+        — Ocorrência de sorriso involuntário: <em>3-7 vezes por hora, em dias de contato</em><br>
+        — Qualidade do sono: <em>diretamente proporcional ao tempo de conversa prévia</em></p>
+        <br>
+        <p><strong>CONCLUSÃO PERICIAL:</strong></p>
+        <br>
+        <p>O Autor apresenta todos os sintomas clínicos e comportamentais compatíveis com o diagnóstico de <em>amor de verdade</em>. A causa determinante: Ellen Galdino.</p>
+        <br>
+        <p>Não há cura conhecida. E o Autor não deseja uma.</p>
+        <div class="carimbo-vermelho">ATESTADO ✓</div>
+      `
+    },
+    contrato: {
+      titulo: "Contrato de Namoro",
+      subtitulo: "Instrumento Particular — Vigência Indeterminada",
+      corpo: `
+        <p>As partes abaixo qualificadas celebram o presente <strong>CONTRATO DE NAMORO</strong>, que se regerá pelas seguintes cláusulas:</p>
+        <br>
+        <p><strong>CLÁUSULA 1 — DO OBJETO</strong><br>
+        O presente contrato tem por objeto o relacionamento afetivo mútuo, com exclusividade, carinho recíproco e parceria em todas as aventuras — inclusive as culinárias.</p>
+        <br>
+        <p><strong>CLÁUSULA 2 — DAS OBRIGAÇÕES DO AUTOR</strong><br>
+        Fazer a Ré sorrir; estar presente; pedir desculpas quando errar; nunca parar de tentar; e saber onde fica o beirutão favorito dela.</p>
+        <br>
+        <p><strong>CLÁUSULA 3 — DAS OBRIGAÇÕES DA RÉ</strong><br>
+        Existir (já cumprida). Continuar sendo ela mesma (cumprida com distinção).</p>
+        <br>
+        <p><strong>CLÁUSULA 4 — DA VIGÊNCIA</strong><br>
+        O presente contrato não possui prazo determinado. Sua rescisão é juridicamente impossível pelo presente Tribunal.</p>
+        <br>
+        <p><strong>CLÁUSULA 5 — DO FORO</strong><br>
+        As partes elegem como foro o coração de ambos, onde as coisas mais importantes sempre foram decididas.</p>
+        <div class="carimbo-vermelho">ASSINADO ✓</div>
+      `
+    },
+    custas: {
+      titulo: "Guia de Custas Processuais",
+      subtitulo: "Documento de Arrecadação — Processo nº 0001437-12.2025.8.13.0001",
+      corpo: `
+        <p><strong>DEMONSTRATIVO DE CUSTAS PROCESSUAIS</strong></p>
+        <br>
+        <p>Distribuição da ação: R$ 0,00<br>
+        Citação da Ré: R$ 0,00<br>
+        Audiências realizadas: R$ 0,00<br>
+        Produção de prova pericial: R$ 0,00<br>
+        Honorários do Perito do Coração: R$ 0,00<br>
+        Depoimentos das testemunhas: R$ 0,00<br>
+        Sentença de mérito: R$ 0,00<br>
+        Execução do mandado: R$ 0,00</p>
+        <br>
+        <p><strong>TOTAL GERAL: R$ 0,00</strong></p>
+        <br>
+        <p><em>Forma de pagamento: integralmente quitado com carinho, atenção, dedicação e um coração que se entregou sem reservas.</em></p>
+        <br>
+        <p>O Tribunal informa que este processo foi o investimento mais rentável já realizado pelo Autor. O retorno supera qualquer valor monetário.</p>
+        <div class="carimbo-vermelho">QUITADO ✓</div>
+      `
+    }
+  };
+
+  function iniciarConsulta() {
+    document.getElementById('tela-consulta').style.display = 'none';
+    document.getElementById('tela-loading').style.display = 'flex';
+
+    const statuses = [
+      'Autenticando credenciais...',
+      'Localizando processo no banco de dados...',
+      'Carregando autos digitais...',
+      'Verificando movimentações...',
+      'Preparando visualização segura...',
+      'Acesso autorizado. Carregando...'
+    ];
+
+    let pct = 0;
+    let si = 0;
+    const fill = document.getElementById('prog-fill');
+    const status = document.getElementById('loading-status');
+
+    const interval = setInterval(() => {
+      pct += Math.random() * 18 + 8;
+      if (pct > 100) pct = 100;
+      fill.style.width = pct + '%';
+
+      if (si < statuses.length - 1 && pct > (si + 1) * 17) {
+        si++;
+        status.textContent = statuses[si];
+      }
+
+      if (pct >= 100) {
+        clearInterval(interval);
+        setTimeout(() => {
+          document.getElementById('tela-loading').style.display = 'none';
+          const proc = document.getElementById('tela-processo');
+          proc.style.display = 'block';
+          proc.classList.add('fade-in');
+        }, 600);
+      }
+    }, 200);
+  }
+
+  function mudarAba(id, el) {
+    document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
+    document.querySelectorAll('.aba-content').forEach(a => a.classList.remove('ativa'));
+    el.classList.add('ativa');
+    document.getElementById('aba-' + id).classList.add('ativa');
+  }
+
+  function abrirDoc(id) {
+    const d = docs[id];
+    if (!d) return;
+    const conteudo = document.getElementById('doc-conteudo');
+    conteudo.innerHTML = `
+      <div class="doc-timbrado">
+        <h3>${d.titulo}</h3>
+        <p>${d.subtitulo}</p>
+      </div>
+      <div class="doc-corpo">${d.corpo}</div>
+      <div class="doc-carimbo">
+        <div style="margin-bottom:8px">Documento digitalizado — 1ª Vara da Família e dos Afetos</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#aaa">Hash: af${Math.random().toString(36).substr(2,16)}... ✓ Íntegro</div>
+      </div>
+      <button class="doc-fechar" onclick="fecharModal()">✕ Fechar Documento</button>
+    `;
+    document.getElementById('modal-doc').classList.add('aberto');
+  }
+
+  function abrirDocAnexo(id) {
+    const d = docsAnexo[id];
+    if (!d) return;
+    const conteudo = document.getElementById('doc-conteudo');
+    conteudo.innerHTML = `
+      <div class="doc-timbrado">
+        <h3>${d.titulo}</h3>
+        <p>${d.subtitulo}</p>
+      </div>
+      <div class="doc-corpo">${d.corpo}</div>
+      <div class="doc-carimbo">
+        <div style="margin-bottom:8px">Documento digitalizado — Cartório do 1º Ofício dos Afetos</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#aaa">Hash: bf${Math.random().toString(36).substr(2,16)}... ✓ Íntegro</div>
+      </div>
+      <button class="doc-fechar" onclick="fecharModal()">✕ Fechar Documento</button>
+    `;
+    document.getElementById('modal-doc').classList.add('aberto');
+  }
+
+  function fecharModal() {
+    document.getElementById('modal-doc').classList.remove('aberto');
+  }
+
+  function tentarRecurso() {
+    document.getElementById('modal-recurso').classList.add('aberto');
+  }
+
+  function fecharRecurso() {
+    document.getElementById('modal-recurso').classList.remove('aberto');
+    cumprir();
+  }
+
+  function cumprir() {
+    document.getElementById('tela-processo').style.display = 'none';
+    const final = document.getElementById('tela-final');
+    final.style.display = 'flex';
+    window.scrollTo(0, 0);
+  }
+
+  // Fechar modal ao clicar fora
+  document.getElementById('modal-doc').addEventListener('click', function(e) {
+    if (e.target === this) fecharModal();
+  });
+</script>
+</body>
+</html>
